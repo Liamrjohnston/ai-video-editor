@@ -4,7 +4,7 @@ Edit talking-head Reels with Claude Code. No editing app. You drop in raw footag
 
 ## The skills
 
-The four skills from the video, with captions split out of style so they're easy to find.
+Eleven skills in all: the five main ones from the video (with captions split out of style so they're easy to find), the three helpers that ship inside motion-graphics, and three more for the opening, the music and the cover.
 
 | Skill | What it does | Why it exists |
 | --- | --- | --- |
@@ -13,6 +13,9 @@ The four skills from the video, with captions split out of style so they're easy
 | **captions** | Makes the captions from your word timings: two or three words a screen, never more than three, placed where they read best in each layout (above your head, in the split-screen seam, low on full-frame shots) and rendered on their own layer. Plain digital font by default, swap it in one line. | Left alone, AI crams long captions all over the screen and on top of your face. This puts them in the right spot every time. |
 | **sound-effects** | Puts a sound on every movement at its exact frame, picked from a 45-sound bank for what actually fits. One riser after the hook. Audits the final file and replaces anything wrong. | AI picks the same sound for everything. This picks by fit, gives each sound one job and never repeats one on neighbouring moments. |
 | **motion-graphics** | Builds Remotion graphics from real logos and real screenshots, with a camera that moves through one continuous scene. Ships with three helper skills: `cinematic-camera`, `terminal-inserts` and `article-highlights`. | So it doesn't look like generic AI animation. No neon, no glowing gradients, no fake dashboards. |
+| **hook-opening** | Designs the first 3 seconds: big on-screen text (3 to 5 words, two lines at most, inside the safe zone, one or two words in an accent colour) that replaces the captions, moves into place once and pops on the key word. Ships a Remotion component and a checker. | Most people decide in the first second or two, and many watch with the sound off. This makes the topic clear on screen before anyone hears a word. |
+| **music** | Puts one music bed under the voice: starts after the hook, fades in and out, loops or trims to fit, ducks under every word so the voice stays on top, then levels the file to about -14 LUFS with a true peak under -1 dBTP. Optional second track with a crossfade. You bring your own licensed tracks. | AI music is either buried, too loud or starts over the hook. This keeps the voice first and checks the final loudness by measurement. |
+| **cover** | Picks the sharpest speaker frame, adds a 3 to 5 word title inside the area Instagram's profile grid keeps, and writes the 1080x1920 cover plus a 360x480 grid preview. | A title near the top or bottom of a 9:16 cover gets cropped off on the profile grid. This keeps it inside the crop. |
 
 ## Set it up
 
@@ -26,7 +29,7 @@ Drop your raw footage into `footage/` and say:
 
 > Edit this.
 
-Claude cuts it first, then shows you a table of which layout each line gets. Approve it (or change any row), and it builds the graphics, places everything, captions it and adds the sound. If something's off, tell it what to change in one message.
+Claude cuts it first, then shows you a table of which layout each line gets. Approve it (or change any row), and it builds the graphics and the opening text, places everything, captions it, adds the sound and the music, and makes the cover. Put your own licensed tracks in `music/` first if you want music; none are included. If something's off, tell it what to change in one message.
 
 Works best with talking-head footage shot vertically or in 4K, looking at camera, with a lav or wireless mic.
 
@@ -38,8 +41,12 @@ Works best with talking-head footage shot vertically or in 4K, looking at camera
   style/            the layout skill + layout.json (every pixel) + checks (coverage, side crop)
   captions/         the captions skill + caption maker + Captions.tsx (the Remotion caption layer) + caption check
   sound-effects/    the sound skill + the 45-sound bank + mix builder and audit
+  music/            the music skill + mix_music.py (bed under the voice, ducking, loudness audit)
+  hook-opening/     the hook skill + HookText.tsx (the first 3 seconds) + hook_check.py
+  cover/            the cover skill + make_cover.py (sharp frame, grid-safe title, grid preview)
   motion-graphics/  the graphics gate + logos and approved reference renders
   cinematic-camera/ terminal-inserts/ article-highlights/   helpers the graphics skill uses
+music/              your own licensed tracks go here (none are included)
 CLAUDE.md           the editing order Claude follows
 SETUP-PROMPT.md     the prompt you paste once
 ```

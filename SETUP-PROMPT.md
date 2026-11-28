@@ -14,12 +14,13 @@ Set up this folder as my AI video editor. Do every step yourself and tell me onl
 4. Make a Remotion project for the graphics in ./remotion with: npx create-video@latest --yes --blank --no-tailwind remotion
    Then install the official Remotion skill into this project: npx -y skills add remotion-dev/skills -a claude-code -y
 5. Download the free Departure Mono caption font (SIL Open Font License) from its official release, https://github.com/rektdeckard/departure-mono/releases/latest (the DepartureMono zip), and put DepartureMono-Regular.woff2 in remotion/public/fonts/. Then copy .claude/skills/captions/references/Captions.tsx into remotion/src/.
-6. Make the folders footage/ and edits/.
+6. Make the folders footage/, edits/ and music/. Tell me that music/ is where I put my own licensed tracks (the repo includes no music).
 7. Check it all works:
    - .venv/bin/python .claude/skills/sound-effects/scripts/bank.py verify  (must say all 45 sounds verified)
    - bash tests/test_sound.sh and bash tests/test_cut_style.sh  (must pass)
+   - bash tests/test_new_skills.sh  (the music, hook-opening and cover skills; must pass)
    - ffmpeg -version and node -v
-8. Tell me in plain words what got installed, that the skills are ready (cut, style, captions, sound-effects, motion-graphics), and that I just drop my raw video into footage/ and say "edit this".
+8. Tell me in plain words what got installed, that the skills are ready (cut, style, captions, sound-effects, motion-graphics, hook-opening, music, cover), and that I just drop my raw video into footage/ and say "edit this".
 ```
 
 When it's done, drop your raw talking-head footage into `footage/` and tell Claude to edit it. If something's off, just tell it what to change.
