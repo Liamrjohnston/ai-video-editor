@@ -2,7 +2,8 @@
 # End-to-end test of the music, hook-opening and cover skills with tiny synthetic media.
 # music: mix (one track, then two) and audit must pass; a too-quiet file must fail the audit.
 # hook-opening: a good hook.json must pass, a bad one must exit non-zero.
-# cover: the cover must be 1080x1920 and the grid preview 360x480; a 6-word title must be refused.
+# cover: the cover (the hook text frame) must be 1080x1920 and the grid preview 360x480; a second outside
+# the hook, hook text above the grid crop and a missing hook file must each be refused.
 # Needs ffmpeg, ffprobe, numpy, scipy and Pillow (10 or newer). Uses .venv/bin/python if it exists,
 # or $AVE_VENV/bin/python, else python3.
 set -euo pipefail
@@ -71,21 +72,18 @@ JSON
 "$PY" "$SK/hook-opening/scripts/hook_check.py" "$WORK/hook_ok.json"
 expect_fail "a hook with 3 lines, 7 words, bad highlight, slow move, late key word and edge text" "$PY" "$SK/hook-opening/scripts/hook_check.py" "$WORK/hook_bad.json"
 
-step "cover: make it and check the sizes"
-FONT=""
-for f in "/System/Library/Fonts/Supplemental/Arial Bold.ttf" /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf; do
-  if [ -f "$f" ]; then FONT="$f"; break; fi
-done
-if [ -n "$FONT" ]; then
-  "$PY" "$SK/cover/scripts/make_cover.py" --video "$WORK/voice.mp4" --title "Claude edits for you" --out "$WORK/cover.jpg" --font "$FONT"
-else
-  "$PY" "$SK/cover/scripts/make_cover.py" --video "$WORK/voice.mp4" --title "Claude edits for you" --out "$WORK/cover.jpg"
-fi
+step "cover: the hook text frame, checked against the grid crop"
+"$PY" "$SK/cover/scripts/make_cover.py" --video "$WORK/voice.mp4" --hook "$WORK/hook_ok.json" --out "$WORK/cover.jpg"
 test "$(dims "$WORK/cover.jpg")" = "1080x1920"
 test "$(dims "$WORK/cover_grid.jpg")" = "360x480"
 echo "ok: cover 1080x1920, grid preview 360x480"
-"$PY" "$SK/cover/scripts/make_cover.py" --video "$WORK/voice.mp4" --title "Short title here" --out "$WORK/cover_at.jpg" --at 4
+"$PY" "$SK/cover/scripts/make_cover.py" --video "$WORK/voice.mp4" --hook "$WORK/hook_ok.json" --out "$WORK/cover_at.jpg" --at 2
 test "$(dims "$WORK/cover_at.jpg")" = "1080x1920"
-expect_fail "a six word title" "$PY" "$SK/cover/scripts/make_cover.py" --video "$WORK/voice.mp4" --title "one two three four five six" --out "$WORK/cover_bad.jpg"
+expect_fail "a frame outside the hook" "$PY" "$SK/cover/scripts/make_cover.py" --video "$WORK/voice.mp4" --hook "$WORK/hook_ok.json" --out "$WORK/cover_bad.jpg" --at 6
+cat > "$WORK/hook_high.json" <<'JSON'
+{"lines": ["STOP DOING THIS", "IN CLAUDE"], "highlight": ["STOP"], "enter_frames": 12, "key_word_frame": 20, "fps": 30, "x_min": 120, "x_max": 960, "y_min": 100, "y_max": 340}
+JSON
+expect_fail "hook text above the grid crop" "$PY" "$SK/cover/scripts/make_cover.py" --video "$WORK/voice.mp4" --hook "$WORK/hook_high.json" --out "$WORK/cover_bad.jpg"
+expect_fail "no hook file given" "$PY" "$SK/cover/scripts/make_cover.py" --video "$WORK/voice.mp4" --out "$WORK/cover_bad.jpg"
 
 printf '\nALL NEW-SKILL TESTS PASSED\n'

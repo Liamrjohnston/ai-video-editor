@@ -15,7 +15,7 @@ Eleven skills in all: the five main ones from the video (with captions split out
 | **motion-graphics** | Builds Remotion graphics from real logos and real screenshots, with a camera that moves through one continuous scene. Ships with three helper skills: `cinematic-camera`, `terminal-inserts` and `article-highlights`. | So it doesn't look like generic AI animation. No neon, no glowing gradients, no fake dashboards. |
 | **hook-opening** | Designs the first 3 seconds: big on-screen text (3 to 5 words, two lines at most, inside the safe zone, one or two words in an accent colour) that replaces the captions, moves into place once and pops on the key word. Ships a Remotion component and a checker. | Most people decide in the first second or two, and many watch with the sound off. This makes the topic clear on screen before anyone hears a word. |
 | **music** | Puts one music bed under the voice: starts after the hook, fades in and out, loops or trims to fit, ducks under every word so the voice stays on top, then levels the file to about -14 LUFS with a true peak under -1 dBTP. Optional second track with a crossfade. You bring your own licensed tracks. | AI music is either buried, too loud or starts over the hook. This keeps the voice first and checks the final loudness by measurement. |
-| **cover** | Picks the sharpest speaker frame, adds a 3 to 5 word title inside the area Instagram's profile grid keeps, and writes the 1080x1920 cover plus a 360x480 grid preview. | A title near the top or bottom of a 9:16 cover gets cropped off on the profile grid. This keeps it inside the crop. |
+| **cover** | Finds the frame in the first 3 seconds where your hook text is fully on screen, uses that exact frame as the cover, checks the text sits inside the area Instagram's profile grid keeps, and writes the 1080x1920 cover plus a 360x480 grid preview. | The frame with your hook text already says what the video is about. Text near the top or bottom of a 9:16 cover gets cropped off on the profile grid, so this checks it stays inside the crop. |
 
 ## Set it up
 
@@ -43,7 +43,7 @@ Works best with talking-head footage shot vertically or in 4K, looking at camera
   sound-effects/    the sound skill + the 45-sound bank + mix builder and audit
   music/            the music skill + mix_music.py (bed under the voice, ducking, loudness audit)
   hook-opening/     the hook skill + HookText.tsx (the first 3 seconds) + hook_check.py
-  cover/            the cover skill + make_cover.py (sharp frame, grid-safe title, grid preview)
+  cover/            the cover skill + make_cover.py (hook text frame, grid-crop check, grid preview)
   motion-graphics/  the graphics gate + logos and approved reference renders
   cinematic-camera/ terminal-inserts/ article-highlights/   helpers the graphics skill uses
 music/              your own licensed tracks go here (none are included)
