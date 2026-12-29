@@ -24,10 +24,13 @@ How words are grouped, and why:
 
 Positions come from the layout mode at the cue's start (from modes.json, the same file
 join_jumps.py reads): IN SMALL (540,1262), IN BIG (540,962), OUT and FULL (540,1489).
+A cue never hangs over a layout change by a few frames: it would sit at the old layout's height on
+the new one, often right on the face. It ends on the change instead (--snap seconds).
 Captions sit on their own layer and never follow a camera zoom.
 """
 import argparse
 import json
+import math
 import re
 import sys
 
@@ -133,6 +136,29 @@ def to_cues(groups, pause, tail, min_dur, modes):
     return cues
 
 
+def snap_to_modes(cues, modes, snap):
+    """End (or start) a cue exactly on a layout change it runs over by up to `snap` seconds.
+    Returns the cues that run over a change by more than that: those need a look."""
+    long_ones = []
+    for t, m in (modes or [])[1:]:
+        for i, c in enumerate(cues):
+            if not (c["start"] < t - 1e-3 and c["end"] > t):
+                continue
+            x, y = POS.get(m, POS["IN_SMALL"])
+            if (x, y) == (c["x"], c["y"]):
+                continue
+            before = math.floor(t * 1000 - 1) / 1000       # still on the last frame before the change
+            if c["end"] - t <= snap:
+                c["end"] = before
+            elif t - c["start"] <= snap:
+                if i and abs(cues[i - 1]["end"] - c["start"]) < 2e-3:
+                    cues[i - 1]["end"] = before
+                c.update(start=math.floor(t * 1000) / 1000, mode=m, x=x, y=y)
+            else:
+                long_ones.append((c, t, m))
+    return long_ones
+
+
 def srt_time(t):
     ms = int(round(t * 1000))
     h, ms = divmod(ms, 3600000); m, ms = divmod(ms, 60000); s, ms = divmod(ms, 1000)
@@ -150,6 +176,7 @@ def main():
     ap.add_argument("--max-chars", type=int, default=20, help="above this, a screen holds two words instead of three")
     ap.add_argument("--pause", type=float, default=0.35, help="a gap this long (s) always starts a new caption")
     ap.add_argument("--tail", type=float, default=0.15, help="how long a caption stays after its last word before a pause")
+    ap.add_argument("--snap", type=float, default=0.15, help="a caption that runs over a layout change by up to this long (s) is cut to it")
     ap.add_argument("--min-dur", type=float, default=0.2, help="shortest time a caption is on screen")
     a = ap.parse_args()
     if a.max_words > 3:
@@ -157,7 +184,9 @@ def main():
     words = load_words(a.words)
     if not words:
         sys.exit("No words found in " + a.words)
-    cues = to_cues(group(words, a.max_words, a.max_chars, a.pause), a.pause, a.tail, a.min_dur, load_modes(a.modes, a.fps))
+    modes = load_modes(a.modes, a.fps)
+    cues = to_cues(group(words, a.max_words, a.max_chars, a.pause), a.pause, a.tail, a.min_dur, modes)
+    over = snap_to_modes(cues, modes, a.snap)
     assert sum(c["words"] for c in cues) == len(words), "every spoken word must appear exactly once"
     json.dump(cues, open(a.out, "w"), indent=1)
     if a.srt:
@@ -167,6 +196,9 @@ def main():
     sizes = [c["words"] for c in cues]
     print(f"{len(cues)} captions from {len(words)} words: "
           f"{sizes.count(1)} one-word, {sizes.count(2)} two-word, {sizes.count(3)} three-word. Wrote {a.out}")
+    for c, t, m in over:
+        print(f"LOOK {c['start']:.2f}-{c['end']:.2f}s '{c['text']}' stays up across the change to {m} at {t:.2f}s. "
+              f"Move the change to a word's start, or check the caption is clear of the face.")
 
 
 if __name__ == "__main__":

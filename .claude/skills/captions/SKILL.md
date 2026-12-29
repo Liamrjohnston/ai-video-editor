@@ -7,7 +7,7 @@ description: "Make the captions for a talking-head Reel: two or three words a sc
 
 Left alone, AI crams long captions across the screen, drops them on top of the speaker's face or a graphic, and lets them zoom with the camera. This skill fixes the placement and the pacing. The font is a plain default you can change; where the captions go and how many words show is what matters.
 
-You need: `words.json` (word timings from `cut/scripts/transcribe.py`, re-timed to the final cut) and `modes.json` (which layout mode starts at which frame, from the style skill's coverage map). Without a coverage map, every caption uses the IN SMALL position.
+You need: `words.json` (word timings from `cut/scripts/transcribe.py`, re-timed to the final cut) and `modes.json` (which layout mode starts at which frame, from the style skill's coverage map). Without a coverage map, every caption uses the IN SMALL position. For the Clean and simple style the whole video is FULL (`{"segments": [[0, "FULL"]]}`), so captions sit low.
 
 ## Font
 
@@ -27,7 +27,7 @@ These positions come from measuring real phone screens with the Instagram interf
 - **Same size in every layout.** Only the position moves.
 - **Captions never follow a camera zoom.** They sit on their own top layer so their size and position never drift.
 - **Check the whole move, not one still.** Captions stay above the highest point the hair reaches and below the lowest important graphic for every frame they're up. If a take puts the head higher, move the speaker, not the caption.
-- **Big text steps in for captions.** In FULL, when the style skill shows the line as big text above the head, the regular caption steps aside.
+- **Big text steps in for captions** (Full cinematic only). In FULL, when the style skill shows the line as big text above the head, the regular caption steps aside.
 
 ## How many words
 
@@ -47,6 +47,8 @@ It splits each phrase into the fewest, most even screens of two or three words, 
 ## Render them
 
 Copy `references/Captions.tsx` into the Remotion project and put `<Captions captions={captions} />` as the top layer of the edit, outside every zoomed or scaled container.
+
+**Shrinks (Full cinematic):** when the speaker shrinks from IN BIG to IN SMALL, pass that move too, so the caption travels down with it and never crosses the face: `<Captions captions={captions} moves={[{start: 146, fromY: 962, toY: 1262}]} />` (`start` is the frame the shrink starts; for the grow back, swap the two numbers).
 
 ## Check them
 

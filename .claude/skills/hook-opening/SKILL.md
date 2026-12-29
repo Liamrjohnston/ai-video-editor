@@ -10,6 +10,7 @@ Most people decide in the first second or two whether to keep watching, and many
 ## Rules
 
 - **Topic clear in the first 1 to 2 seconds with the sound off.** Cover the audio and look at it. If you can't tell what the video is about, the hook fails.
+- **The layout under the hook comes from the saved style:** FULL for Clean and simple, IN BIG for Split screen and Full cinematic.
 - **Big text replaces the captions for the whole hook** (the first 3 seconds). No small captions underneath it.
 - **3 to 5 words on screen, at most 2 lines.** Say the idea, not the whole sentence. Short words read faster.
 - **Inside the safe zone, x 120 to 960 of 1080.** The phone's full-screen view crops the sides, so a word near the edge gets cut off. This is the same zone the style skill uses.
@@ -23,7 +24,7 @@ Most people decide in the first second or two whether to keep watching, and many
 
 Take the first spoken line from the cut. Cut it down to 3 to 5 words that say what the video is about. Find the one or two words that carry the promise and mark them for the accent colour. Note the frame (at your fps) where the key word is spoken, from the cut's word timings.
 
-Show the user the words and the first frame before building.
+Show the user the words under the coverage table, so they approve both at once, before building.
 
 ## Step 2: write hook.json
 
@@ -52,7 +53,7 @@ Copy `references/HookText.tsx` into the Remotion project and render it as the to
 </Sequence>
 ```
 
-Props: `lines`, `highlight`, `keyWordFrame`, optional `accent` (default a warm yellow) and `fontFamily` (default Departure Mono, to match the captions). Start the captions after the hook ends. Then look at encoded frames at phone size: frame 0, the end of the move, the pop, and the last frame of the hook. Turn the sound off and read it again.
+Props: `lines`, `highlight`, `keyWordFrame`, optional `accent` (default a warm yellow), `fontFamily` (default Departure Mono, to match the captions) and `top`, the y of the words' top edge (default 520). Set `top` for the take, so the words never touch the face or the picture: on FULL put them above the highest hair (about 200 when the hair starts near y 475), on IN BIG put them under the main thing in the picture and above the head (about 700). Start the captions after the hook ends. Then look at encoded frames at phone size: frame 0, the end of the move, the pop, and the last frame of the hook. Turn the sound off and read it again.
 
 ## Rules to keep
 

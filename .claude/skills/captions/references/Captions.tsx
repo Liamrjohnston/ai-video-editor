@@ -10,11 +10,30 @@
 // Keep one font and one size for the whole video: only the position changes per layout.
 // Position per cue comes from captions.json (IN SMALL 540,1262 / IN BIG 540,962 /
 // OUT and FULL 540,1489).
+//
+// When the speaker shrinks from IN BIG to IN SMALL, pass the shrink as a move so the caption
+// travels down with it. Without it the caption sits on the face until the shrink is done.
+//   <Captions captions={captions} moves={[{start: 146, fromY: 962, toY: 1262}]} />
 
 import React from 'react';
 import {AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
 export type Caption = {text: string; start: number; end: number; x: number; y: number};
+export type CaptionMove = {start: number; frames?: number; fromY: number; toY: number}; // start is a frame
+
+// The same inOut cubic, 30-frame move the style skill uses for the shrink.
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+export const captionY = (cue: Caption, frame: number, fps: number, moves: CaptionMove[]) => {
+  for (const m of moves) {
+    const length = m.frames ?? 30;
+    const sameCue = cue.start * fps < m.start + length;
+    if (frame >= m.start && sameCue && cue.end * fps > m.start) {
+      const p = easeInOut(Math.min(1, (frame - m.start) / length));
+      return m.fromY + (m.toY - m.fromY) * p;
+    }
+  }
+  return cue.y;
+};
 
 const FONT_FILE = 'fonts/DepartureMono-Regular.woff2';
 const FONT_NAME = 'Departure Mono';
@@ -32,7 +51,7 @@ const loadFont = () => {
   return fontPromise;
 };
 
-export const Captions: React.FC<{captions: Caption[]}> = ({captions}) => {
+export const Captions: React.FC<{captions: Caption[]; moves?: CaptionMove[]}> = ({captions, moves = []}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const [handle] = React.useState(() => delayRender('Loading caption font'));
@@ -55,7 +74,7 @@ export const Captions: React.FC<{captions: Caption[]}> = ({captions}) => {
           position: 'absolute',
           left: 0,
           width: 1080,
-          top: cue.y - BAND_HEIGHT / 2,
+          top: captionY(cue, frame, fps, moves) - BAND_HEIGHT / 2,
           height: BAND_HEIGHT,
           display: 'flex',
           alignItems: 'center',

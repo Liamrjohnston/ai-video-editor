@@ -1,0 +1,33 @@
+{
+  "about": "The three styles a user can pick. check_coverage.py and my_style.py read this file. Limits that are not listed for a style do not apply to it.",
+  "default": "cinematic",
+  "presets": [
+    {
+      "id": "clean",
+      "name": "Clean and simple",
+      "oneLine": "You full screen the whole video, tight cuts, captions, slow zooms and your opening words on screen. No motion graphics.",
+      "modes": ["FULL", "NONE"],
+      "graphics": "none",
+      "hookMode": "FULL",
+      "limits": {}
+    },
+    {
+      "id": "split",
+      "name": "Split screen",
+      "oneLine": "You on the bottom half with what you're talking about on the top half, and you full screen in between.",
+      "modes": ["IN_BIG", "FULL", "NONE"],
+      "graphics": "top-half",
+      "hookMode": "IN_BIG",
+      "limits": { "inBigRunMaxSeconds": 10, "fullMaxSeconds": 7, "fullMaxRun": 1 }
+    },
+    {
+      "id": "cinematic",
+      "name": "Full cinematic with motion graphics",
+      "oneLine": "Motion graphics all the way through, with you switching between half screen, a small panel, full screen and off screen.",
+      "modes": ["IN_BIG", "IN_SMALL", "OUT", "FULL", "NONE"],
+      "graphics": "all",
+      "hookMode": "IN_BIG",
+      "limits": { "fullMaxSeconds": 4, "sameModeMaxRun": 2, "outMaxRun": 1, "outTarget": [3, 4] }
+    }
+  ]
+}

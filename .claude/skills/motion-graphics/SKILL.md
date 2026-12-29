@@ -9,6 +9,8 @@ Use with `remotion-best-practices` and `cinematic-camera`. This skill owns intak
 
 ## Inside the video editor (read first)
 
+Check the saved style first. **Clean and simple has no motion graphics: skip this skill.** **Split screen builds the IN BIG rows only** (the top half).
+
 When this skill makes graphics for a Reel being edited in this project, the `style` skill's approved coverage map decides what gets built. Build only the rows coded IN BIG, IN SMALL or OUT, one row at a time, starting with the hook. Format then comes from the row's mode, not from the intake question:
 
 | Mode | Render | Where the important content goes |
@@ -17,7 +19,7 @@ When this skill makes graphics for a Reel being edited in this project, the `sty
 | IN SMALL | Full 1080x1920 frame, background full-frame behind everything. | x120 to 960, y200 to 1172 |
 | OUT | Full 1080x1920 frame. | x120 to 960 |
 
-Exact numbers: `.claude/skills/style/references/layout.json`. Ask the surface question once per video, and use that one surface for every graphic and as the editor's background so the whole video is one seamless world.
+Exact numbers: `.claude/skills/style/references/layout.json`. Do not ask a surface question before the first edit: use the user's saved preference, else warm light, and tell them they can change it. Use that one surface for every graphic and as the editor's background so the whole video is one seamless world.
 
 Also:
 - **Use real logos and real screenshots.** A product page, a repo, a dashboard: capture the real thing (supplied, or the official public page) and animate it. Generic AI animation is exactly what this skill exists to avoid.

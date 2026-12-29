@@ -153,8 +153,8 @@ bad = [dict(r) for r in rows]; bad[0]["mode"] = "IN_SMALL"; bad[1]["mode"] = "FU
 bad[2]["mode"] = bad[3]["mode"] = "OUT"
 json.dump(bad, open(sys.argv[1] + "/cov_bad.json", "w"))
 PYEOF
-expect "check_coverage pass" 0 "$PY" "$STY/check_coverage.py" "$TMP/cov_ok.json"
-expect "check_coverage fail" 1 "$PY" "$STY/check_coverage.py" "$TMP/cov_bad.json"
+expect "check_coverage pass" 0 "$PY" "$STY/check_coverage.py" "$TMP/cov_ok.json" --style cinematic
+expect "check_coverage fail" 1 "$PY" "$STY/check_coverage.py" "$TMP/cov_bad.json" --style cinematic
 grep -q "FULL lasts" "$TMP/out.txt" && grep -q "two OUT" "$TMP/out.txt" && ok "check_coverage names the broken rules" || bad "coverage messages"
 
 # 8. check_side_crop

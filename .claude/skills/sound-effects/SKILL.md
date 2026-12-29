@@ -1,6 +1,6 @@
 ---
 name: sound-effects
-description: "Put a sound effect on every movement in a Reel, at the exact frame it moves, chosen from a curated 45-sound bank for what actually fits. One riser after the hook, exact hit counts, no repeats on neighbouring moments, voice always on top. Then audits the encoded video and replaces anything that fails. Use after the picture, graphics and captions are locked."
+description: "Put a sound effect on every movement in a Reel, at the exact frame it moves, chosen from a curated 45-sound bank (plus any of your own) for what actually fits. One riser after the hook, exact hit counts, no repeats on neighbouring moments, voice always on top. Then audits the encoded video and replaces anything that fails. Use after the picture, graphics and captions are locked."
 ---
 
 # Sound effects
@@ -12,7 +12,7 @@ Sound is what makes motion feel premium. Two failures make it feel cheap: **move
 `bank/BANK.md` is the bank: 45 numbered sounds, each with what it sounds like and the one job it's best at. `bank/bank.json` has the same data plus a sha256 for every file.
 
 - **Pull sounds from the bank and nowhere else.** The builder re-hashes every file and refuses anything that isn't an entry in `bank.json`. This stops a random download sneaking in.
-- **To add a sound,** listen to it in context, add it to `bank.json` with its sha256 and a job, and only then use it. To ban one, move it to `bank/banned.json` and it will be refused from then on.
+- **To add a sound,** use `bank.py add` (below). Never edit `bank.json` by hand. To ban one, move it to `bank/banned.json` and it will be refused from then on.
 - **Never use:** dings (most chimes sound cheap; #94 is the only one, and it's rare), laser zaps, bicycle-wheel or ratchet sounds, or typewriter typing.
 
 Check the bank is intact:
@@ -20,6 +20,24 @@ Check the bank is intact:
 ```bash
 .venv/bin/python .claude/skills/sound-effects/scripts/bank.py verify
 ```
+
+## The user's own sounds
+
+The user drops their files in a `sounds/` folder in the project folder. Before picking sounds, see if anything there is not in the bank yet:
+
+```bash
+.venv/bin/python .claude/skills/sound-effects/scripts/bank.py new sounds/
+```
+
+For each file listed, work out what it is from its name (`door-knock.wav` is a knock). If the name doesn't say, ask the user. Then add it:
+
+```bash
+.venv/bin/python .claude/skills/sound-effects/scripts/bank.py add sounds/door-knock.wav --name "Door knock" --type click --job "Something landing hard"
+```
+
+`--type` is one of click, pop, press, swoosh, typing, riser, camera, sequence, blip, sweep, tonal, tick, other. It sets how loud the sound sits. Added sounds get numbers from 900 up.
+
+**Prefer the user's own sound when it fits** what moves: put it first in that cue's fit list. The other rules still apply (each sound one job, never the same sound on neighbouring cues).
 
 ## Step 1: freeze the picture, then list every movement
 

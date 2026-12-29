@@ -17,12 +17,13 @@ export type HookTextProps = {
   keyWordFrame: number; // frame the key word is spoken; that word pops
   accent?: string;
   fontFamily?: string;
+  top?: number; // y of the words' top edge. Put them where the head and the picture leave room.
 };
 
 const X_MIN = 120; // safe zone, matches the style skill
 const X_MAX = 960;
 const FONT_PX = 104; // top size; shrinks only when the longest line would pass the safe zone
-const CENTRE_Y = 520; // upper third, clear of the face and the app's top controls
+const TOP_Y = 520; // default top edge: upper part of the frame. Pass `top` when the head or the picture is there.
 
 const clean = (w: string) => w.replace(/^\W+|\W+$/g, '').toLowerCase();
 
@@ -32,6 +33,7 @@ export const HookText: React.FC<HookTextProps> = ({
   keyWordFrame,
   accent = '#FFD23F',
   fontFamily = 'Departure Mono',
+  top = TOP_Y,
 }) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -57,7 +59,7 @@ export const HookText: React.FC<HookTextProps> = ({
           position: 'absolute',
           left: X_MIN,
           width: X_MAX - X_MIN,
-          top: CENTRE_Y,
+          top,
           transform: `translateY(${rise}px) scale(${scale})`,
           transformOrigin: 'center top',
           opacity,
